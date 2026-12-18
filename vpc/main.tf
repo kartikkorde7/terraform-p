@@ -27,7 +27,7 @@ resource "aws_security_group" "sg" {
      }
 }
 
-resource "aws_target_group" "tg" {
+resource "aws_lb_target_group" "tg" {
     name = "tg"
     port = 80
     protocol = "HTTP"
@@ -57,7 +57,7 @@ resource "aws_lb_listener" "lb_listener" {
     load_balancer_arn = aws_lb.alb.arn
     default_action {
         type = "forward"
-        target_group_arn = aws_target_group.tg.arn
+        target_group_arn = aws_lb_target_group.tg.arn
     }
 }
 
@@ -76,7 +76,7 @@ resource "aws_autoscaling_group" "asg" {
     max_size = 5
     min_size = 1
     health_check_type = "ELB"
-    target_group_arns = [aws_target_group.tg.arn]
+    target_group_arns = [aws_lb_target_group.tg.arn]
     vpc_zone_identifier = [
         "subnet-0f18a32179734210e",
         "subnet-047d46171d941ee34"
